@@ -88,7 +88,7 @@ label {
     font-weight: 600;
 }
 
-input:not([type="hidden"]), button {
+input:not([type="hidden"]), select, button {
     min-height: 2.75rem;
     padding: 0.5rem 0.75rem;
     border: 1px solid #788f84;
@@ -96,7 +96,7 @@ input:not([type="hidden"]), button {
     font: inherit;
 }
 
-input:not([type="hidden"]) {
+input:not([type="hidden"]), select {
     width: 100%;
 }
 
@@ -167,6 +167,42 @@ a {
     text-align: center;
 }
 
+.book-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: end;
+    margin-bottom: 1.25rem;
+}
+
+.category-select {
+    position: relative;
+}
+
+.category-select select {
+    appearance: none;
+    padding-right: 2.5rem;
+}
+
+.category-select::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
+
+.book-search-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
 .book-cards {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -221,6 +257,10 @@ a {
 }
 
 @media (min-width: 42rem) {
+    .book-search {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    }
+
     .book-cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }

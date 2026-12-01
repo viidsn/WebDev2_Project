@@ -23,6 +23,8 @@ Once the database is imported and both services are running, open [Book Reservat
 
 Sign in with the sample account `tommy100` and password `123456`, or create a new account. Open the home page again to check that the session keeps you signed in. Sign out and verify that opening the home page sends you back to sign-in.
 
+On the catalogue page, search by part of a title or author name, select a category, or combine the fields. The catalogue displays up to four books per page and keeps your filters when you move between pages.
+
 ## Work plan
 
 1. Prepare and import the database.
@@ -32,4 +34,4 @@ Sign in with the sample account `tommy100` and password `123456`, or create a ne
 5. Use AI to refine the design and usability, and document the changes for the demonstration.
 6. Test the complete workflow in XAMPP, then assemble the PDF with page descriptions, source listings, screenshots of each screen and the design document.
 
-The next implementation step is catalogue search and pagination.
+The next implementation step is booking, viewing and cancelling reservations.
