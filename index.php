@@ -7,7 +7,7 @@ require_login();
 
 $books = [];
 $error = '';
-$booksPerPage = 5;
+$booksPerPage = 4;
 
 try {
     require __DIR__ . '/includes/database.php';
@@ -38,25 +38,28 @@ try {
 $pageTitle = 'Books';
 require __DIR__ . '/includes/header.php';
 ?>
-<section class="card card-wide">
-    <h1>Books</h1>
+<section class="card card-wide" aria-label="Books">
     <?php if ($error !== ''): ?>
         <p class="error" role="alert"><?= escape($error) ?></p>
     <?php elseif ($books === []): ?>
         <p>No books in the catalogue.</p>
     <?php else: ?>
-        <ul>
+        <ul class="book-cards" role="list">
             <?php foreach ($books as $book): ?>
                 <li>
                     <strong><?= escape($book['book_title']) ?></strong>
-                    by <?= escape($book['author']) ?><br>
-                    <?= escape($book['category_description']) ?>
-                    &middot; <?= $book['reserved'] === 'Y' ? 'Reserved' : 'Available' ?>
+                    <p><?= escape($book['author']) ?></p>
+                    <div class="book-card-details">
+                        <span><?= escape($book['category_description']) ?></span>
+                        <span class="book-status<?= $book['reserved'] === 'Y' ? ' is-reserved' : '' ?>">
+                            <?= $book['reserved'] === 'Y' ? 'Reserved' : 'Available' ?>
+                        </span>
+                    </div>
                 </li>
             <?php endforeach; ?>
         </ul>
         <?php if ($pageCount > 1): ?>
-            <nav aria-label="Book list pages">
+            <nav class="book-pages" aria-label="Book list pages">
                 <?php if ($page > 1): ?>
                     <a href="?page=<?= $page - 1 ?>">Previous</a>
                 <?php endif; ?>

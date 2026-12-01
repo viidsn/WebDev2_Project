@@ -1,12 +1,3 @@
--- Book reservation database for Web Development 2.
--- Import once into a fresh database through phpMyAdmin.
--- Demo logins from the assignment (passwords are stored as bcrypt hashes):
---   alanjmckenna / t1234s
---   joecrotty    / kj7899
---   tommy100    / 123456
--- Sample-data normalization: each nine-digit mobile from the brief is prefixed with 0.
--- Clipped addresses and author names use the visible text without the [clipped] marker.
-
 CREATE DATABASE IF NOT EXISTS book_reservation
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
@@ -72,6 +63,7 @@ FOR EACH ROW
 
 START TRANSACTION;
 
+-- A leading 0 was added to each nine-digit mobile number from the assignment to make it 10 digits.
 INSERT INTO users
     (username, password, first_name, surname, address_line_1, address_line_2, city, telephone, mobile)
 VALUES

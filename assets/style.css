@@ -74,6 +74,7 @@ h1 {
 
 .field-grid {
     display: grid;
+    align-items: start;
     gap: 1rem;
 }
 
@@ -164,4 +165,69 @@ a {
 .site-footer {
     padding: 1rem;
     text-align: center;
+}
+
+.book-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.book-cards > li {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem;
+    background: #f7faf8;
+    border: 1px solid #cfdbd5;
+    border-radius: 0.6rem;
+    overflow-wrap: anywhere;
+}
+
+.book-cards p {
+    margin: 0.25rem 0 0.75rem;
+    color: #465e55;
+}
+
+.book-card-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.35rem 0.75rem;
+    margin-top: auto;
+}
+
+.book-status {
+    padding: 0.15rem 0.5rem;
+    color: #184436;
+    background: #e6f2ea;
+    border-radius: 0.35rem;
+}
+
+.book-status.is-reserved {
+    color: #633d12;
+    background: #f5eadb;
+}
+
+.book-pages {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+@media (min-width: 42rem) {
+    .book-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .book-cards > li:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        justify-self: center;
+        width: calc((100% - 1rem) / 2);
+    }
 }
