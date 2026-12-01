@@ -9,6 +9,9 @@ $books = [];
 $categories = [];
 $error = '';
 $booksPerPage = 4;
+$reservationNotice = $_SESSION['reservation_notice'] ?? '';
+$reservationError = $_SESSION['reservation_error'] ?? '';
+unset($_SESSION['reservation_notice'], $_SESSION['reservation_error']);
 
 $title = trim((string) filter_input(INPUT_GET, 'title'));
 $author = trim((string) filter_input(INPUT_GET, 'author'));
@@ -55,7 +58,7 @@ try {
     $offset = ($page - 1) * $booksPerPage;
 
     $statement = $db->prepare(
-        'SELECT books.book_title, books.author, categories.category_description, books.reserved'
+        'SELECT books.isbn, books.book_title, books.author, categories.category_description, books.reserved'
         . $from . ' ORDER BY books.book_title, books.isbn LIMIT ? OFFSET ?'
     );
     foreach ($parameters as $index => $value) {
@@ -65,6 +68,7 @@ try {
     $statement->bindValue(count($parameters) + 2, $offset, PDO::PARAM_INT);
     $statement->execute();
     $books = $statement->fetchAll();
+    $reserveUrl = 'reserve.php?' . http_build_query($filters + ['page' => $page]);
 } catch (PDOException $exception) {
     error_log($exception->getMessage());
     $error = 'The book list is temporarily unavailable.';
@@ -105,6 +109,13 @@ require __DIR__ . '/includes/header.php';
         </div>
     </form>
 
+    <?php if ($reservationNotice !== ''): ?>
+        <p class="notice" role="status"><?= escape($reservationNotice) ?></p>
+    <?php endif; ?>
+    <?php if ($reservationError !== ''): ?>
+        <p class="error" role="alert"><?= escape($reservationError) ?></p>
+    <?php endif; ?>
+
     <?php if ($error !== ''): ?>
         <p class="error" role="alert"><?= escape($error) ?></p>
     <?php elseif ($books === []): ?>
@@ -117,9 +128,15 @@ require __DIR__ . '/includes/header.php';
                     <p><?= escape($book['author']) ?></p>
                     <div class="book-card-details">
                         <span><?= escape($book['category_description']) ?></span>
-                        <span class="book-status<?= $book['reserved'] === 'Y' ? ' is-reserved' : '' ?>">
-                            <?= $book['reserved'] === 'Y' ? 'Reserved' : 'Available' ?>
-                        </span>
+                        <?php if ($book['reserved'] === 'Y'): ?>
+                            <span class="book-status">Reserved</span>
+                        <?php else: ?>
+                            <form method="post" action="<?= escape($reserveUrl) ?>">
+                                <input type="hidden" name="csrf_token" value="<?= escape(csrf_token()) ?>">
+                                <input type="hidden" name="isbn" value="<?= escape($book['isbn']) ?>">
+                                <button type="submit" aria-label="Reserve <?= escape($book['book_title']) ?>">Reserve</button>
+                            </form>
+                        <?php endif; ?>
                     </div>
                 </li>
             <?php endforeach; ?>

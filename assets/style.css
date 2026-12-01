@@ -238,14 +238,9 @@ a {
 
 .book-status {
     padding: 0.15rem 0.5rem;
-    color: #184436;
-    background: #e6f2ea;
-    border-radius: 0.35rem;
-}
-
-.book-status.is-reserved {
     color: #633d12;
     background: #f5eadb;
+    border-radius: 0.35rem;
 }
 
 .book-pages {
