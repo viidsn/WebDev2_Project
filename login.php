@@ -64,4 +64,4 @@ require __DIR__ . '/includes/header.php';
     </form>
     <p class="form-link"><a href="register.php">Create an account</a></p>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/includes/footer.html'; ?>

@@ -165,4 +165,4 @@ require __DIR__ . '/includes/header.php';
     </form>
     <p class="form-link"><a href="login.php">Back to sign in</a></p>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/includes/footer.html'; ?>
