@@ -8,40 +8,47 @@ if (isset($_SESSION['username'])) {
     redirect('index.php');
 }
 
-$username = '';
-$error = '';
-$registered = $_SESSION['registered'] ?? false;
-unset($_SESSION['registered']);
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim((string) filter_input(INPUT_POST, 'username'));
-    $password = (string) filter_input(INPUT_POST, 'password');
+    $username = trim(input_text($_POST['username'] ?? ''));
+    $password = input_text($_POST['password'] ?? '');
+    $_SESSION['login_username'] = $username;
 
     if (!valid_csrf_token()) {
-        $error = 'The form expired. Please try again.';
-    } elseif ($username === '' || $password === '') {
-        $error = 'Enter your username and password.';
-    } else {
-        try {
-            require __DIR__ . '/includes/database.php';
-
-            $statement = $db->prepare('SELECT username, password FROM users WHERE username = ?');
-            $statement->execute([$username]);
-            $user = $statement->fetch();
-
-            if ($user && password_verify($password, $user['password'])) {
-                session_regenerate_id(true);
-                $_SESSION = ['username' => $user['username']];
-                redirect('index.php');
-            }
-
-            $error = 'The username or password is incorrect.';
-        } catch (PDOException $exception) {
-            error_log($exception->getMessage());
-            $error = 'Sign-in is temporarily unavailable. Please try again.';
-        }
+        $_SESSION['login_error'] = 'The form expired. Please try again.';
+        redirect('login.php');
     }
+
+    if ($username === '' || $password === '') {
+        $_SESSION['login_error'] = 'Enter your username and password.';
+        redirect('login.php');
+    }
+
+    try {
+        require __DIR__ . '/includes/database.php';
+
+        $statement = $db->prepare('SELECT username, password FROM users WHERE username = ?');
+        $statement->execute([$username]);
+        $user = $statement->get_result()->fetch_assoc();
+    } catch (mysqli_sql_exception $exception) {
+        error_log($exception->getMessage());
+        $_SESSION['login_error'] = 'Sign-in is temporarily unavailable. Please try again.';
+        redirect('login.php');
+    }
+
+    if (!$user || !password_verify($password, $user['password'])) {
+        $_SESSION['login_error'] = 'The username or password is incorrect.';
+        redirect('login.php');
+    }
+
+    session_regenerate_id(true);
+    $_SESSION = ['username' => $user['username']];
+    redirect('index.php');
 }
+
+$username = $_SESSION['login_username'] ?? '';
+$error = $_SESSION['login_error'] ?? '';
+$registered = $_SESSION['registered'] ?? false;
+unset($_SESSION['login_username'], $_SESSION['login_error'], $_SESSION['registered']);
 
 $pageTitle = 'Sign in';
 require __DIR__ . '/includes/header.php';

@@ -13,47 +13,39 @@ $reservationNotice = $_SESSION['reservation_notice'] ?? '';
 $reservationError = $_SESSION['reservation_error'] ?? '';
 unset($_SESSION['reservation_notice'], $_SESSION['reservation_error']);
 
-$title = trim((string) filter_input(INPUT_GET, 'title'));
-$author = trim((string) filter_input(INPUT_GET, 'author'));
-$category = trim((string) filter_input(INPUT_GET, 'category'));
-$filters = array_filter(
-    ['title' => $title, 'author' => $author, 'category' => $category],
-    static fn (string $value): bool => $value !== ''
-);
+$title = trim(input_text($_GET['title'] ?? ''));
+$author = trim(input_text($_GET['author'] ?? ''));
+$category = trim(input_text($_GET['category'] ?? ''));
+$filters = [];
+foreach (['title' => $title, 'author' => $author, 'category' => $category] as $name => $value) {
+    if ($value !== '') {
+        $filters[$name] = $value;
+    }
+}
 
 try {
     require __DIR__ . '/includes/database.php';
 
     $categories = $db->query(
         'SELECT category_id, category_description FROM categories ORDER BY category_description'
-    )->fetchAll();
+    )->fetch_all(MYSQLI_ASSOC);
 
-    $conditions = [];
-    $parameters = [];
-    $searchFields = ['books.book_title' => $title, 'books.author' => $author];
+    // The outer percent signs allow partial matches. Treat typed wildcard characters as text.
+    $likeEscapes = ['!' => '!!', '%' => '!%', '_' => '!_'];
+    $titlePattern = '%' . strtr($title, $likeEscapes) . '%';
+    $authorPattern = '%' . strtr($author, $likeEscapes) . '%';
 
-    foreach ($searchFields as $column => $value) {
-        if ($value !== '') {
-            $conditions[] = "$column LIKE ? ESCAPE '!'";
-            $parameters[] = '%' . strtr($value, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
-        }
-    }
-
-    if ($category !== '') {
-        $conditions[] = 'books.category_id = ?';
-        $parameters[] = $category;
-    }
-
-    $from = ' FROM books JOIN categories ON categories.category_id = books.category_id';
-    if ($conditions !== []) {
-        $from .= ' WHERE ' . implode(' AND ', $conditions);
-    }
-
-    $countStatement = $db->prepare('SELECT COUNT(*)' . $from);
-    $countStatement->execute($parameters);
-    $bookCount = (int) $countStatement->fetchColumn();
+    $from = " FROM books
+              JOIN categories ON categories.category_id = books.category_id
+              WHERE books.book_title LIKE ? ESCAPE '!'
+                AND books.author LIKE ? ESCAPE '!'
+                AND (? = '' OR books.category_id = ?)";
+    $countStatement = $db->prepare('SELECT COUNT(*) AS book_count' . $from);
+    $countStatement->execute([$titlePattern, $authorPattern, $category, $category]);
+    $count = $countStatement->get_result()->fetch_assoc();
+    $bookCount = (int) $count['book_count'];
     $pageCount = max(1, (int) ceil($bookCount / $booksPerPage));
-    $requestedPage = (int) filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT);
+    $requestedPage = (int) filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
     $page = min($pageCount, max(1, $requestedPage));
     $offset = ($page - 1) * $booksPerPage;
 
@@ -61,15 +53,11 @@ try {
         'SELECT books.isbn, books.book_title, books.author, categories.category_description, books.reserved'
         . $from . ' ORDER BY books.book_title, books.isbn LIMIT ? OFFSET ?'
     );
-    foreach ($parameters as $index => $value) {
-        $statement->bindValue($index + 1, $value, PDO::PARAM_STR);
-    }
-    $statement->bindValue(count($parameters) + 1, $booksPerPage, PDO::PARAM_INT);
-    $statement->bindValue(count($parameters) + 2, $offset, PDO::PARAM_INT);
+    $statement->bind_param('ssssii', $titlePattern, $authorPattern, $category, $category, $booksPerPage, $offset);
     $statement->execute();
-    $books = $statement->fetchAll();
+    $books = $statement->get_result()->fetch_all(MYSQLI_ASSOC);
     $reserveUrl = 'reserve.php?' . http_build_query($filters + ['page' => $page]);
-} catch (PDOException $exception) {
+} catch (mysqli_sql_exception $exception) {
     error_log($exception->getMessage());
     $error = 'The book list is temporarily unavailable.';
     http_response_code(503);

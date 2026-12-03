@@ -39,6 +39,18 @@ body {
     text-decoration: none;
 }
 
+.account-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem 1rem;
+}
+
+.account-nav a {
+    color: inherit;
+}
+
 main {
     flex: 1;
     padding: clamp(1rem, 5vw, 4rem) 1rem;
@@ -241,6 +253,17 @@ a {
     color: #633d12;
     background: #f5eadb;
     border-radius: 0.35rem;
+}
+
+.reservation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.reservation-actions a {
+    margin-inline-start: auto;
 }
 
 .book-pages {

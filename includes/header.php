@@ -11,10 +11,13 @@
     <div class="header-content">
         <a class="site-name" href="index.php">Book Reservation</a>
         <?php if (isset($_SESSION['username'])): ?>
-            <form method="post" action="logout.php">
-                <input type="hidden" name="csrf_token" value="<?= escape(csrf_token()) ?>">
-                <button class="secondary" type="submit">Sign out</button>
-            </form>
+            <nav class="account-nav" aria-label="Account">
+                <a href="reservations.php">My reservations</a>
+                <form method="post" action="logout.php">
+                    <input type="hidden" name="csrf_token" value="<?= escape(csrf_token()) ?>">
+                    <button class="secondary" type="submit">Sign out</button>
+                </form>
+            </nav>
         <?php endif; ?>
     </div>
 </header>

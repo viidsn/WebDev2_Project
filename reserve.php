@@ -16,7 +16,7 @@ if (!valid_csrf_token()) {
     exit('The form expired. Return to the catalogue and try again.');
 }
 
-$isbn = trim((string) filter_input(INPUT_POST, 'isbn'));
+$isbn = trim(input_text($_POST['isbn'] ?? ''));
 $filters = array_intersect_key($_GET, array_flip(['title', 'author', 'category', 'page']));
 $catalogueUrl = 'index.php?' . http_build_query($filters);
 
@@ -33,8 +33,8 @@ try {
     );
     $statement->execute([$isbn, $_SESSION['username']]);
     $_SESSION['reservation_notice'] = 'Book reserved.';
-} catch (PDOException $exception) {
-    $errorNumber = $exception->errorInfo[1] ?? null;
+} catch (mysqli_sql_exception $exception) {
+    $errorNumber = $exception->getCode();
 
     if ($errorNumber === 1062) {
         $_SESSION['reservation_error'] = 'This book is already reserved.';

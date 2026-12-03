@@ -24,7 +24,7 @@ $submitted = $_SERVER['REQUEST_METHOD'] === 'POST';
 
 if ($submitted) {
     foreach ($fields as $name => [$label, $maxLength]) {
-        $value = trim((string) filter_input(INPUT_POST, $name));
+        $value = trim(input_text($_POST[$name] ?? ''));
         $values[$name] = $value;
 
         if ($value === '') {
@@ -39,8 +39,8 @@ if ($submitted) {
         $errors['mobile'] = 'Enter exactly 10 digits for the mobile number.';
     }
 
-    $password = (string) filter_input(INPUT_POST, 'password');
-    $confirmation = (string) filter_input(INPUT_POST, 'password_confirmation');
+    $password = input_text($_POST['password'] ?? '');
+    $confirmation = input_text($_POST['password_confirmation'] ?? '');
     if (!mb_check_encoding($password, 'UTF-8')
         || mb_strlen($password, 'UTF-8') !== 6
         || str_contains($password, "\0")) {
@@ -79,8 +79,8 @@ if ($submitted && $errors === []) {
 
         $_SESSION['registered'] = true;
         redirect('login.php');
-    } catch (PDOException $exception) {
-        if (($exception->errorInfo[1] ?? null) === 1062) {
+    } catch (mysqli_sql_exception $exception) {
+        if ($exception->getCode() === 1062) {
             $errors['username'] = 'That username is already taken.';
         } else {
             error_log($exception->getMessage());

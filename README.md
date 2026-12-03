@@ -25,6 +25,10 @@ Sign in with the sample account `tommy100` and password `123456`, or create a ne
 
 On the catalogue page, search by part of a title or author name, select a category, or combine the fields. The catalogue displays up to four books per page and keeps your filters when you move between pages.
 
+Select **Reserve** on an available book. Open **My reservations** in the header to see your bookings and their dates. Select **Cancel reservation** and confirm the cancellation to make the book available again.
+
+The database connection uses MySQLi as shown in the MySQL lecture. Search reads filters from `$_GET`, while forms that change data use `$_POST`. The cancellation flow follows the CRUD example from Lab 9 with a separate confirmation screen.
+
 ## Work plan
 
 1. Prepare and import the database.
@@ -34,4 +38,4 @@ On the catalogue page, search by part of a title or author name, select a catego
 5. Use AI to refine the design and usability, and document the changes for the demonstration.
 6. Test the complete workflow in XAMPP, then assemble the PDF with page descriptions, source listings, screenshots of each screen and the design document.
 
-The next implementation step is booking, viewing and cancelling reservations.
+The next step is to finish the demonstration checks and prepare the submission PDF.
