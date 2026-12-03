@@ -1,13 +1,15 @@
 # Book Reservation
 
-A coursework project for a library book reservation website built with PHP, HTML, CSS and MySQL. The current version includes the database, registration and sign-in.
+A Web Development 2 coursework project built with PHP, HTML, CSS and MySQL. Users can register, sign in, search the library catalogue, book available titles and cancel their own reservations.
 
 ## Project structure
 
 - Database schema and sample data ([book_reservation.sql](database/book_reservation.sql))
 - Website requirements and source data ([PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md))
 - Original assignment ([assignment2026.docx](docs/assignment2026.docx))
-- Application pages in the project root, including [login.php](login.php) and [register.php](register.php)
+- Catalogue and search ([index.php](index.php))
+- Sign-in and registration ([login.php](login.php), [register.php](register.php))
+- Reservation and cancellation ([reserve.php](reserve.php), [reservations.php](reservations.php), [cancel_reservation.php](cancel_reservation.php))
 - Shared PHP files in `includes/` and styles in `assets/`
 
 ## Import the database in XAMPP
@@ -27,15 +29,13 @@ On the catalogue page, search by part of a title or author name, select a catego
 
 Select **Reserve** on an available book. Open **My reservations** in the header to see your bookings and their dates. Select **Cancel reservation** and confirm the cancellation to make the book available again.
 
-The database connection uses MySQLi as shown in the MySQL lecture. Search reads filters from `$_GET`, while forms that change data use `$_POST`. The cancellation flow follows the CRUD example from Lab 9 with a separate confirmation screen.
+## Demo checklist
 
-## Work plan
+1. Sign in with the sample account or create a new account.
+2. Search for `cook` under **Title** and select **Cookery**. Clear the filters and use **Next** to see how the catalogue is split across pages.
+3. Reserve an available book and check that its card shows **Reserved**. Open **My reservations** and check the booking date.
+4. Confirm the cancellation and check that the book is available again in the catalogue.
 
-1. Prepare and import the database.
-2. Build registration, sign-in and sign-out with a shared layout and a protected home page.
-3. Add partial title and author search, a database-backed category filter and pagination with up to five results per page.
-4. Add reservations with a date, prevent duplicate bookings and let users view and cancel their own reservations.
-5. Use AI to refine the design and usability, and document the changes for the demonstration.
-6. Test the complete workflow in XAMPP, then assemble the PDF with page descriptions, source listings, screenshots of each screen and the design document.
+## AI assistance
 
-The next step is to finish the demonstration checks and prepare the submission PDF.
+ChatGPT assisted with implementation, debugging and testing. It helped turn a hand-drawn catalogue layout into responsive cards, align the registration fields and refine the feedback shown after booking or cancellation.
